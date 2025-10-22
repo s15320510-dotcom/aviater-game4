@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Setup Tester - Aviator Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            background: #f8f9fa;
+        }
+
+        .test-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .test-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .test-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .test-result {
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+        }
+
+        .test-result.pending {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .test-result.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .test-result.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .icon {
+            font-size: 1.5em;
+            margin-right: 8px;
+        }
+
+        .config-display {
+            background: #1e293b;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+
+        .summary {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .summary.all-pass {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .summary.has-errors {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .summary h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .summary p {
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Firebase Setup Tester</h1>
+        <p class="subtitle">Verify your Firebase configuration is correct</p>
+
+        <!-- Test 1: Firebase SDK Loading -->
+        <div class="test-section">
+            <div class="test-header">
+                <div class="test-number">1</div>
+                <div class="test-title">Firebase SDK Loading</div>
+            </div>
+            <p>Checking if Firebase libraries are loaded...</p>
+            <div class="test-result pending" id="test1Result">
+                <span class="icon">⏳</span> Waiting for test...
+            </div>
+        </div>
+
+        <!-- Test 2: Firebase Config -->
+        <div class="test-section">
+            <div class="test-header">
+                <div class="test-number">2</div>
+                <div class="test-title">Firebase Configuration</div>
+            </div>
+            <p>Checking if firebase-config.js has valid configuration...</p>
+            <div class="test-result pending" id="test2Result">
+                <span class="icon">⏳</span> Waiting for test...
+            </div>
+            <div id="configDisplay" style="display: none;"></div>
+        </div>
+
+        <!-- Test 3: Database Connection -->
+        <div class="test-section">
+            <div class="test-header">
+                <div class="test-number">3</div>
+                <div class="test-title">Database Connection</div>
+            </div>
+            <p>Testing connection to Firebase Realtime Database...</p>
+            <div class="test-result pending" id="test3Result">
+                <span class="icon">⏳</span> Waiting for test...
+            </div>
+        </div>
+
+        <!-- Test 4: Write Permission -->
+        <div class="test-section">
+            <div class="test-header">
+                <div class="test-number">4</div>
+                <div class="test-title">Write Permission</div>
+            </div>
+            <p>Testing if we can write data to database...</p>
+            <div class="test-result pending" id="test4Result">
+                <span class="icon">⏳</span> Waiting for test...
+            </div>
+        </div>
+
+        <!-- Test 5: Read Permission -->
+        <div class="test-section">
+            <div class="test-header">
+                <div class="test-number">5</div>
+                <div class="test-title">Read Permission</div>
+            </div>
+            <p>Testing if we can read data from database...</p>
+            <div class="test-result pending" id="test5Result">
+                <span class="icon">⏳</span> Waiting for test...
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn" onclick="runAllTests()">
+                <span class="icon">▶️</span> Run All Tests
+            </button>
+            <button class="btn" onclick="location.reload()">
+                <span class="icon">🔄</span> Reset
+            </button>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary" id="summary" style="display: none;">
+            <h2 id="summaryTitle"></h2>
+            <p id="summaryMessage"></p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+
+    <script>
+        let testResults = {
+            test1: false,
+            test2: false,
+            test3: false,
+            test4: false,
+            test5: false
+        };
+
+        function updateResult(testId, success, message) {
+            const element = document.getElementById(testId + 'Result');
+            element.className = 'test-result ' + (success ? 'success' : 'error');
+            element.innerHTML = `<span class="icon">${success ? '✅' : '❌'}</span> ${message}`;
+            testResults[testId] = success;
+        }
+
+        async function runAllTests() {
+            // Disable button
+            event.target.disabled = true;
+            
+            // Test 1: Firebase SDK Loading
+            setTimeout(() => {
+                if (typeof firebase !== 'undefined') {
+                    updateResult('test1', true, 'Firebase SDK loaded successfully!');
+                    runTest2();
+                } else {
+                    updateResult('test1', false, 'Firebase SDK not found! Check internet connection.');
+                }
+            }, 500);
+        }
+
+        function runTest2() {
+            // Test 2: Firebase Config
+            setTimeout(() => {
+                try {
+                    if (typeof firebaseConfig !== 'undefined') {
+                        // Check if config has been updated from placeholder
+                        const hasPlaceholder = firebaseConfig.apiKey.includes('Demo') || 
+                                             firebaseConfig.apiKey.includes('YOUR') ||
+                                             firebaseConfig.projectId.includes('your-project');
+                        
+                        if (hasPlaceholder) {
+                            updateResult('test2', false, 'Firebase config has placeholder values! You need to replace with your actual Firebase config.');
+                            
+                            // Show config
+                            const configDiv = document.getElementById('configDisplay');
+                            configDiv.style.display = 'block';
+                            configDiv.className = 'config-display';
+                            configDiv.innerHTML = `<strong>Current Config (NEEDS UPDATE):</strong><br><br>${JSON.stringify(firebaseConfig, null, 2)}`;
+                        } else {
+                            updateResult('test2', true, 'Firebase config looks valid!');
+                            
+                            // Show config
+                            const configDiv = document.getElementById('configDisplay');
+                            configDiv.style.display = 'block';
+                            configDiv.className = 'config-display';
+                            configDiv.innerHTML = `<strong>Your Config:</strong><br><br>Project ID: ${firebaseConfig.projectId}<br>Database URL: ${firebaseConfig.databaseURL}`;
+                            
+                            runTest3();
+                        }
+                    } else {
+                        updateResult('test2', false, 'firebase-config.js not found or not loaded!');
+                    }
+                } catch (error) {
+                    updateResult('test2', false, 'Error reading config: ' + error.message);
+                }
+            }, 1000);
+        }
+
+        function runTest3() {
+            // Test 3: Database Connection
+            setTimeout(() => {
+                try {
+                    if (typeof database !== 'undefined' && database) {
+                        updateResult('test3', true, 'Connected to Firebase Realtime Database!');
+                        runTest4();
+                    } else {
+                        // Try to initialize
+                        if (typeof initFirebase === 'function') {
+                            initFirebase();
+                            setTimeout(() => {
+                                if (typeof database !== 'undefined' && database) {
+                                    updateResult('test3', true, 'Connected to Firebase Realtime Database!');
+                                    runTest4();
+                                } else {
+                                    updateResult('test3', false, 'Failed to connect to database. Check databaseURL in config.');
+                                }
+                            }, 2000);
+                        } else {
+                            updateResult('test3', false, 'Database not initialized. Check firebase-config.js');
+                        }
+                    }
+                } catch (error) {
+                    updateResult('test3', false, 'Connection error: ' + error.message);
+                }
+            }, 1500);
+        }
+
+        function runTest4() {
+            // Test 4: Write Permission
+            setTimeout(() => {
+                const testData = {
+                    test: true,
+                    timestamp: Date.now(),
+                    message: 'Firebase test write'
+                };
+
+                if (typeof database !== 'undefined' && database) {
+                    database.ref('_test/write_test').set(testData)
+                        .then(() => {
+                            updateResult('test4', true, 'Successfully wrote test data to database!');
+                            runTest5();
+                        })
+                        .catch((error) => {
+                            updateResult('test4', false, 'Write permission denied! Check Firebase security rules: ' + error.message);
+                        });
+                } else {
+                    updateResult('test4', false, 'Database not available for write test.');
+                }
+            }, 2000);
+        }
+
+        function runTest5() {
+            // Test 5: Read Permission
+            setTimeout(() => {
+                if (typeof database !== 'undefined' && database) {
+                    database.ref('_test/write_test').once('value')
+                        .then((snapshot) => {
+                            const data = snapshot.val();
+                            if (data && data.test === true) {
+                                updateResult('test5', true, 'Successfully read test data from database!');
+                                
+                                // Clean up test data
+                                database.ref('_test').remove();
+                                
+                                showSummary();
+                            } else {
+                                updateResult('test5', false, 'Read data but got unexpected result.');
+                                showSummary();
+                            }
+                        })
+                        .catch((error) => {
+                            updateResult('test5', false, 'Read permission denied! Check Firebase security rules: ' + error.message);
+                            showSummary();
+                        });
+                } else {
+                    updateResult('test5', false, 'Database not available for read test.');
+                    showSummary();
+                }
+            }, 2500);
+        }
+
+        function showSummary() {
+            const summary = document.getElementById('summary');
+            const summaryTitle = document.getElementById('summaryTitle');
+            const summaryMessage = document.getElementById('summaryMessage');
+            
+            const allPassed = Object.values(testResults).every(result => result === true);
+            
+            if (allPassed) {
+                summary.className = 'summary all-pass';
+                summaryTitle.innerHTML = '🎉 All Tests Passed!';
+                summaryMessage.innerHTML = 'Your Firebase setup is complete and working perfectly!<br>You can now deploy to GitHub Pages.';
+            } else {
+                const passedCount = Object.values(testResults).filter(r => r === true).length;
+                summary.className = 'summary has-errors';
+                summaryTitle.innerHTML = '⚠️ Some Tests Failed';
+                summaryMessage.innerHTML = `Passed: ${passedCount}/5 tests<br>Please fix the errors above and try again.<br><br><strong>Need help?</strong> Check FIREBASE_QUICK_SETUP.md`;
+            }
+            
+            summary.style.display = 'block';
+        }
+
+        // Auto-run on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            console.log('%c🔧 Firebase Setup Tester Loaded', 'font-size: 20px; color: #667eea; font-weight: bold;');
+            console.log('Click "Run All Tests" button to start testing...');
+        });
+    </script>
+</body>
+</html>

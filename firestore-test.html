@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firestore Test</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firestore-config.js"></script>
+</head>
+<body>
+    <h1>Firestore Test</h1>
+    <button onclick="testFirestore()">Test Firestore Connection</button>
+    <div id="result"></div>
+
+    <script>
+        function testFirestore() {
+            const resultDiv = document.getElementById('result');
+            
+            if (typeof isFirestoreEnabled !== 'undefined' && isFirestoreEnabled) {
+                resultDiv.innerHTML = '<p style="color: green;">✅ Firestore is connected!</p>';
+                
+                // Test writing data
+                const testUser = {
+                    id: Date.now(),
+                    name: 'Test User',
+                    email: 'test@example.com',
+                    createdAt: new Date().toISOString()
+                };
+                
+                if (typeof saveUserToFirestore === 'function') {
+                    saveUserToFirestore(testUser)
+                        .then(() => {
+                            resultDiv.innerHTML += '<p style="color: green;">✅ Successfully wrote test data to Firestore</p>';
+                        })
+                        .catch((error) => {
+                            resultDiv.innerHTML += '<p style="color: red;">❌ Error writing test data: ' + error.message + '</p>';
+                        });
+                }
+            } else {
+                resultDiv.innerHTML = '<p style="color: red;">❌ Firestore is not connected</p>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Sync Helper - Aviator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        button {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            width: 100%;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+        }
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid #667eea;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .warning {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+        .success {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Data Sync Helper</h1>
+        
+        <div class="info">
+            <strong>📱 यह Page क्या करता है?</strong><br>
+            यह आपके localStorage data को export/import करता है ताकि आप किसी भी device पर admin panel में data देख सकें।
+        </div>
+
+        <!-- Current Stats -->
+        <div class="section">
+            <h2>📊 Current Data</h2>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">0</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalChats">0</div>
+                    <div class="stat-label">Support Chats</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalHistory">0</div>
+                    <div class="stat-label">Game History</div>
+                </div>
+            </div>
+            <button onclick="showCurrentData()">🔍 View Current Data</button>
+        </div>
+
+        <!-- Export Section -->
+        <div class="section">
+            <h2>📤 Export Data (From User's Device)</h2>
+            <div class="info">
+                <strong>Step 1:</strong> जिस device पर users play कर रहे हैं, उस पर यह page खोलें
+            </div>
+            <button onclick="exportData()">📥 Export All Data</button>
+            <textarea id="exportArea" placeholder="Exported data will appear here..." readonly></textarea>
+            <button onclick="copyToClipboard()">📋 Copy to Clipboard</button>
+        </div>
+
+        <!-- Import Section -->
+        <div class="section">
+            <h2>📥 Import Data (To Admin's Device)</h2>
+            <div class="warning">
+                <strong>Step 2:</strong> Admin device पर यह page खोलें और exported data paste करें
+            </div>
+            <textarea id="importArea" placeholder="Paste exported data here..."></textarea>
+            <button onclick="importData()">✅ Import Data</button>
+        </div>
+
+        <!-- Quick Sync -->
+        <div class="section">
+            <h2>⚡ Quick Actions</h2>
+            <button onclick="clearAllData()" style="background: #dc2626;">🗑️ Clear All Data</button>
+            <button onclick="downloadBackup()">💾 Download Backup File</button>
+            <button onclick="document.getElementById('fileInput').click()">📂 Load Backup File</button>
+            <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadBackupFile(event)">
+        </div>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        // Show current data statistics
+        function showCurrentData() {
+            updateStats();
+            
+            const users = JSON.parse(localStorage.getItem('aviator_users') || '[]');
+            const chats = JSON.parse(localStorage.getItem('support_chats') || '[]');
+            const history = JSON.parse(localStorage.getItem('aviator_global_history') || '{}');
+            
+            const data = {
+                users: users,
+                chats: chats,
+                history: history
+            };
+            
+            document.getElementById('exportArea').value = JSON.stringify(data, null, 2);
+            showMessage('Current data loaded!', 'success');
+        }
+
+        // Update statistics
+        function updateStats() {
+            const users = JSON.parse(localStorage.getItem('aviator_users') || '[]');
+            const chats = JSON.parse(localStorage.getItem('support_chats') || '[]');
+            const history = JSON.parse(localStorage.getItem('aviator_global_history') || '{}');
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('totalChats').textContent = chats.length;
+            document.getElementById('totalHistory').textContent = history.rounds ? history.rounds.length : 0;
+        }
+
+        // Export all data
+        function exportData() {
+            try {
+                const data = {
+                    users: JSON.parse(localStorage.getItem('aviator_users') || '[]'),
+                    chats: JSON.parse(localStorage.getItem('support_chats') || '[]'),
+                    history: JSON.parse(localStorage.getItem('aviator_global_history') || '{}'),
+                    timestamp: new Date().toISOString()
+                };
+                
+                const jsonString = JSON.stringify(data, null, 2);
+                document.getElementById('exportArea').value = jsonString;
+                
+                showMessage(`✅ Data exported successfully! 
+                Users: ${data.users.length}, 
+                Chats: ${data.chats.length}, 
+                History: ${data.history.rounds ? data.history.rounds.length : 0} rounds`, 'success');
+            } catch (e) {
+                showMessage('❌ Error exporting data: ' + e.message, 'error');
+            }
+        }
+
+        // Import data
+        function importData() {
+            try {
+                const importText = document.getElementById('importArea').value.trim();
+                
+                if (!importText) {
+                    showMessage('⚠️ Please paste data first!', 'warning');
+                    return;
+                }
+                
+                const data = JSON.parse(importText);
+                
+                // Validate data structure
+                if (!data.users && !data.chats && !data.history) {
+                    throw new Error('Invalid data format');
+                }
+                
+                // Confirm before importing
+                if (!confirm('⚠️ This will replace all current data. Are you sure?')) {
+                    return;
+                }
+                
+                // Import data
+                if (data.users) {
+                    localStorage.setItem('aviator_users', JSON.stringify(data.users));
+                }
+                if (data.chats) {
+                    localStorage.setItem('support_chats', JSON.stringify(data.chats));
+                }
+                if (data.history) {
+                    localStorage.setItem('aviator_global_history', JSON.stringify(data.history));
+                }
+                
+                updateStats();
+                
+                showMessage(`✅ Data imported successfully! 
+                Users: ${data.users ? data.users.length : 0}, 
+                Chats: ${data.chats ? data.chats.length : 0}, 
+                Imported at: ${data.timestamp || 'Unknown'}`, 'success');
+                
+                // Refresh after 2 seconds
+                setTimeout(() => {
+                    if (confirm('Data imported! Refresh page to see changes?')) {
+                        location.reload();
+                    }
+                }, 2000);
+                
+            } catch (e) {
+                showMessage('❌ Error importing data: ' + e.message, 'error');
+            }
+        }
+
+        // Copy to clipboard
+        function copyToClipboard() {
+            const exportArea = document.getElementById('exportArea');
+            exportArea.select();
+            document.execCommand('copy');
+            showMessage('📋 Copied to clipboard!', 'success');
+        }
+
+        // Download backup file
+        function downloadBackup() {
+            try {
+                const data = {
+                    users: JSON.parse(localStorage.getItem('aviator_users') || '[]'),
+                    chats: JSON.parse(localStorage.getItem('support_chats') || '[]'),
+                    history: JSON.parse(localStorage.getItem('aviator_global_history') || '{}'),
+                    timestamp: new Date().toISOString()
+                };
+                
+                const jsonString = JSON.stringify(data, null, 2);
+                const blob = new Blob([jsonString], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `aviator-backup-${Date.now()}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showMessage('💾 Backup file downloaded!', 'success');
+            } catch (e) {
+                showMessage('❌ Error downloading backup: ' + e.message, 'error');
+            }
+        }
+
+        // Load backup file
+        function loadBackupFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    document.getElementById('importArea').value = JSON.stringify(data, null, 2);
+                    showMessage('📂 Backup file loaded! Now click "Import Data" to apply.', 'success');
+                } catch (err) {
+                    showMessage('❌ Invalid backup file: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (!confirm('⚠️ Are you sure? This will delete ALL data!')) {
+                return;
+            }
+            
+            if (!confirm('⚠️⚠️ FINAL WARNING! This action cannot be undone!')) {
+                return;
+            }
+            
+            localStorage.removeItem('aviator_users');
+            localStorage.removeItem('support_chats');
+            localStorage.removeItem('aviator_global_history');
+            
+            updateStats();
+            document.getElementById('exportArea').value = '';
+            document.getElementById('importArea').value = '';
+            
+            showMessage('🗑️ All data cleared!', 'success');
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = type;
+            resultDiv.innerHTML = message;
+            resultDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                resultDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Initialize on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateStats();
+        });
+    </script>
+</body>
+</html>
